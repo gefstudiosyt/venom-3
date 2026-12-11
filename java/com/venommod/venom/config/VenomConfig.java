@@ -21,6 +21,12 @@ public class VenomConfig {
         @Config.RangeInt(min=3,max=16) public int minCraterRadius = 4;
         @Config.RangeInt(min=3,max=16) public int maxCraterRadius = 7;
         @Config.RangeInt(min=0,max=5000) public int minDistanceFromSpawn = 64;
+        @Config.Comment("Percent chance a released symbiote is a Carnage variant.")
+        @Config.RangeInt(min=0,max=100) public int carnageChance = 5;
+        @Config.Comment("Percent chance a released symbiote is a rare Anti-Venom variant.")
+        @Config.RangeInt(min=0,max=100) public int antiVenomChance = 2;
+        @Config.Comment("Percent chance a released symbiote is one of the rare Azure/Verdant/Volt/Phantom mutations.")
+        @Config.RangeInt(min=0,max=100) public int rareMutationChance = 10;
     }
     public static class Bond {
         @Config.RangeInt(min=20,max=1728000) public int ticksForPhase2 = 12000;
@@ -48,6 +54,8 @@ public class VenomConfig {
         @Config.RangeDouble(min=1,max=10) public double fireDamageMultiplier = 1.75D;
         public boolean fireRetractsSuit = true;
         @Config.RangeInt(min=20,max=24000) public int retractLockTicks = 200;
+        @Config.Comment("Radius in blocks where loud sounds (note blocks, explosions, thunder, Sonic Bell) retract the suit.")
+        @Config.RangeInt(min=1,max=64) public int soundRadius = 16;
     }
     public static class Abilities {
         @Config.RangeDouble(min=1,max=16) public double tendrilRange = 5.0D;
@@ -56,6 +64,7 @@ public class VenomConfig {
         @Config.RangeInt(min=1,max=64) public int spikeCount = 12;
         @Config.RangeDouble(min=0.5,max=40) public double biteHeal = 4.0D;
         @Config.RangeInt(min=0,max=2400) public int cooldownTicks = 40;
+        @Config.RangeDouble(min=4,max=96) public double grappleRange = 32.0D;
     }
     public static class Hive {
         @Config.RangeInt(min=4,max=128) public int radius = 32;

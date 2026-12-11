@@ -8,7 +8,7 @@ import net.minecraft.util.ResourceLocation;
 public class RenderSymbiote extends RenderLiving<EntitySymbiote> {
     public RenderSymbiote(RenderManager manager) { super(manager,new ModelSymbiote(),0.45F); }
     @Override protected ResourceLocation getEntityTexture(EntitySymbiote entity) {
-        String texture=entity.getSymbioteType()==com.venommod.venom.capability.SymbioteType.CARNAGE?"carnage":"symbiote";
+        String texture=entity.getSymbioteType().getEntityTexture();
         return new ResourceLocation(Reference.MOD_ID,"textures/entity/"+texture+".png");
     }
 }

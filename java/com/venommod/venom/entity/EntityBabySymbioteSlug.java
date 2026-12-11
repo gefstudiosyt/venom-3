@@ -9,13 +9,14 @@ import net.minecraft.entity.ai.EntityAIAttackMelee;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.ai.EntityAISwimming;
 import net.minecraft.entity.ai.EntityAIWander;
-import net.minecraft.entity.monster.EntityMob;
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.util.DamageSource;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 /** A player-owned slugling summoned by a fully developed Venom bond. */
-public class EntityBabySymbioteSlug extends EntityMob {
+public class EntityBabySymbioteSlug extends EntityCreature {
     private UUID ownerId;
 
     public EntityBabySymbioteSlug(World world) {
@@ -50,7 +51,7 @@ public class EntityBabySymbioteSlug extends EntityMob {
         super.applyEntityAttributes();
         getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(8.0D);
         getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.30D);
-        getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(2.5D);
+        getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(2.5D);
     }
 
     @Override
@@ -69,9 +70,16 @@ public class EntityBabySymbioteSlug extends EntityMob {
                 && target != owner && target != this && target.isEntityAlive()
                 && !ThrallHelper.isOwnedBy(target, ownerId)) {
             setAttackTarget((net.minecraft.entity.EntityLivingBase) target);
-        } else {
+        } else if (getAttackTarget() != null
+                && (!getAttackTarget().isEntityAlive() || getAttackTarget() == owner)) {
             setAttackTarget(null);
         }
+    }
+
+    @Override
+    public boolean attackEntityAsMob(Entity target) {
+        return target.attackEntityFrom(DamageSource.causeMobDamage(this),
+                (float) getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue());
     }
 
     @Override

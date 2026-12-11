@@ -18,7 +18,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentString;
+import net.minecraft.entity.EntityLiving;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
@@ -219,6 +222,33 @@ public final class MindControlHandler {
                 MindControlHandler.releaseFollowerCount(creature);
                 ThrallHelper.clear(creature);
                 creature.setAttackTarget(null);
+            }
+        }
+    }
+
+    @Mod.EventBusSubscriber
+    public static class ThrallProtection {
+        private static boolean protectedFrom(Entity thrall, Entity other) {
+            UUID ownerId = thrall instanceof EntityBabySymbioteSlug
+                    ? ((EntityBabySymbioteSlug) thrall).getOwnerId() : ThrallHelper.owner(thrall);
+            if (ownerId == null || other == null) return false;
+            if (!(thrall instanceof EntityBabySymbioteSlug) && !ThrallHelper.isThrall(thrall)) return false;
+            return ownerId.equals(other.getUniqueID()) || ThrallHelper.isOwnedBy(other, ownerId);
+        }
+
+        @SubscribeEvent
+        public static void onTarget(LivingSetAttackTargetEvent event) {
+            if (event.getEntityLiving().world.isRemote || !(event.getEntityLiving() instanceof EntityLiving)) return;
+            if (protectedFrom(event.getEntityLiving(), event.getTarget())) {
+                ((EntityLiving) event.getEntityLiving()).setAttackTarget(null);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onAttack(LivingAttackEvent event) {
+            Entity attacker = event.getSource().getTrueSource();
+            if (attacker != null && protectedFrom(attacker, event.getEntityLiving())) {
+                event.setCanceled(true);
             }
         }
     }

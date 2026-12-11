@@ -38,8 +38,24 @@ public final class ThrallHelper {
         return owner != null && owner.equals(actual);
     }
 
+    public static boolean isBondedPlayer(Entity entity) {
+        if (!(entity instanceof net.minecraft.entity.player.EntityPlayer)
+                || !entity.hasCapability(com.venommod.venom.capability.CapabilityHandler.SYMBIOTE, null)) {
+            return false;
+        }
+        return entity.getCapability(com.venommod.venom.capability.CapabilityHandler.SYMBIOTE, null).getType()
+                != com.venommod.venom.capability.SymbioteType.NONE;
+    }
+
+    public static boolean isHiveMember(Entity entity) {
+        return entity != null && (entity instanceof com.venommod.venom.entity.EntityBabySymbioteSlug
+                || isThrall(entity) || isBondedPlayer(entity));
+    }
+
     public static void clear(Entity entity) {
-        entity.getEntityData().removeTag(OWNER);
+        // NBTTagCompound#setUniqueId stores two longs under <key>Most / <key>Least.
+        entity.getEntityData().removeTag(OWNER + "Most");
+        entity.getEntityData().removeTag(OWNER + "Least");
         entity.getEntityData().removeTag(UNTIL);
     }
 }

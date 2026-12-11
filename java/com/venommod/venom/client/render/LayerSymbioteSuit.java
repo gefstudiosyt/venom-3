@@ -13,9 +13,6 @@ import net.minecraft.util.ResourceLocation;
 
 /** Renders a complete textured symbiote body over the player's normal model. */
 public class LayerSymbioteSuit implements LayerRenderer<EntityPlayer> {
-    private static final ResourceLocation VENOM = new ResourceLocation("venom", "textures/models/symbiote_suit.png");
-    private static final ResourceLocation CARNAGE = new ResourceLocation("venom", "textures/models/carnage_suit.png");
-    private static final ResourceLocation ANTI_VENOM = new ResourceLocation("venom", "textures/models/antivenom_suit.png");
 
     private final RenderPlayer playerRenderer;
     private final ModelSymbioteSuit suitModel;
@@ -34,13 +31,16 @@ public class LayerSymbioteSuit implements LayerRenderer<EntityPlayer> {
         }
 
         ISymbiote symbiote = player.getCapability(CapabilityHandler.SYMBIOTE, null);
-        if (symbiote == null || !symbiote.isSuitActive() || symbiote.getType() == SymbioteType.NONE) {
+        if (symbiote == null || !symbiote.isSuitActive() || symbiote.getType() == SymbioteType.NONE
+                || player.isInvisible()) {
             return;
         }
 
         Minecraft.getMinecraft().getTextureManager().bindTexture(getTexture(symbiote.getType()));
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableRescaleNormal();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 
         // Copy the live player model's pose so the suit follows walking, sneaking,
         // swimming-like poses, held-item arm poses, and head turns.
@@ -51,18 +51,13 @@ public class LayerSymbioteSuit implements LayerRenderer<EntityPlayer> {
         suitModel.render(player, limbSwing, limbSwingAmount, ageInTicks,
             netHeadYaw, headPitch, scale);
 
+        GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private ResourceLocation getTexture(SymbioteType type) {
-        if (type == SymbioteType.CARNAGE) {
-            return CARNAGE;
-        }
-        if (type == SymbioteType.ANTI_VENOM) {
-            return ANTI_VENOM;
-        }
-        return VENOM;
+        return new ResourceLocation("venom", "textures/models/" + type.getSuitTexture() + ".png");
     }
 
     @Override

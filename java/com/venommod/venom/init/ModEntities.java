@@ -17,13 +17,13 @@ public final class ModEntities {
 
     public static void register() {
         EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, "symbiote"),
-                EntitySymbiote.class, "symbiote", 1, MainMod.instance, 64, 3, true);
+                EntitySymbiote.class, "symbiote", 1, MainMod.instance, 64, 3, true, 0x050505, 0xE8E8E8);
         EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, "tendril"),
                 EntityTendril.class, "tendril", 2, MainMod.instance, 64, 2, true);
         EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, "spike"),
                 EntitySymbioteSpike.class, "spike", 3, MainMod.instance, 64, 2, true);
         EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, "symbiote_slug"),
-                EntitySymbioteSlug.class, "symbiote_slug", 4, MainMod.instance, 48, 3, true);
+                EntitySymbioteSlug.class, "symbiote_slug", 4, MainMod.instance, 48, 3, true, 0x101010, 0xB0B0B0);
         EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, "baby_symbiote_slug"),
                 EntityBabySymbioteSlug.class, "baby_symbiote_slug", 5, MainMod.instance, 48, 3, true);
 
