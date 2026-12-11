@@ -50,7 +50,7 @@ public final class AbilityHandler {
             EntitySymbioteSpike spike=new EntitySymbioteSpike(player.world,player);
             spike.setPosition(player.posX,player.posY+player.getEyeHeight()-0.15D,player.posZ);
             double spread=0.18D;
-            spike.setThrowableHeading(look.x+(RANDOM.nextDouble()-0.5D)*spread,look.y+(RANDOM.nextDouble()-0.5D)*spread,look.z+(RANDOM.nextDouble()-0.5D)*spread,1.5F,1.0F);
+            spike.shoot(look.x+(RANDOM.nextDouble()-0.5D)*spread,look.y+(RANDOM.nextDouble()-0.5D)*spread,look.z+(RANDOM.nextDouble()-0.5D)*spread,1.5F,1.0F);
             player.world.spawnEntity(spike);
         }
     }
