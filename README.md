@@ -36,7 +36,9 @@ The mod JAR is written to `build/libs/`.
 | R | Tendril area attack |
 | V | Spike burst |
 | B | Bite heal |
-| N | Mind-control a nearby living mob |
+| N | Hive takeover (uses nearby sluglings; Phase 10) |
+| H | Ask Venom for your bond level (Phase 3+) |
+| J | Summon a loyal Venom slugling (Phase 10) |
 | Left Ctrl | Wall climb while suited and touching a wall |
 
 ## Gameplay loop
@@ -45,18 +47,18 @@ The mod JAR is written to `build/libs/`.
 2. A slug notices players nearby and slowly crawls toward them. Let it reach you while unbonded to begin a Phase 1 Venom bond. You can also test it with `/summon venom:symbiote_slug`.
 3. Right-click a Symbiote Core to release a full symbiote.
 4. Right-click a full symbiote to bond with it (only when you are unbonded).
-5. Bonding advances through phases over time. Suit use consumes extra hunger; Phase 3 regenerates health.
+5. Bonding advances through 10 phases over time. Phase 3 unlocks the H-key bond-status answer; later phases grant night vision, strength, speed, resistance, and stronger regeneration.
 6. Craft vials and a Containment Vat. Use a filled Symbiote Vial on the vat to store the symbiote, and an Empty Vial to extract it.
 
 ## Included systems
 
 - Forge capability with phase/type/suit state, cooldowns, NBT persistence, death cloning, and packet sync
 - Venom / Carnage / Anti-Venom bond types
-- Suit toggle, HUD readout, wall climbing, hunger cost, Phase 3 regeneration, and whispers
+- Suit toggle, hidden HUD (no permanent top-left readout), wall climbing, hunger cost, phase perks, and whispers
 - Tendril AoE, projectile spike burst, bite heal, cooldowns
 - Fire weakness and forced suit retraction
 - Rare ground-dwelling Symbiote Slug with player-detection stalking AI and contact bonding
-- Mob thrall ownership stored in persistent entity NBT and hive highlighting
+- Phase 10 slugling summons, slug-cost creature takeovers, persistent hive ownership, and a follower limit that grows every 10 minutes after Phase 10
 - Meteor crater world generation, Meteor Rock, and Symbiote Core
 - Containment Vat tile entity and vial storage/extraction interactions
 - Recipes, language strings, block/item models, loot tables, and included PNG textures
