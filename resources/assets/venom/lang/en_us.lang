@@ -20,3 +20,7 @@ entity.venom.symbiote_slug.name=Symbiote Slug
 key.venom.ask_bond=Ask Bond Level
 key.venom.summon_slug=Summon Venom Slugling
 entity.venom.baby_symbiote_slug.name=Venom Slugling
+
+key.venom.grapple=Symbiote Grapple
+item.venom.sonic_bell.name=Sonic Bell
+entity.venom.symbiote.name=Symbiote
