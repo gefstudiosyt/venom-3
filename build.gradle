@@ -37,3 +37,12 @@ processResources {
 jar {
     finalizedBy('reobfJar')
 }
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+    mavenCentral()
+}
+
+
+// Forge 1.12.2 expects resources beside compiled classes during development.
+sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDir

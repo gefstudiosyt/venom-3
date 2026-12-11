@@ -73,3 +73,6 @@ Build the mod JAR with `./gradlew build`; output is in `build/libs/`.
 ## GitHub
 
 Create a repository named `venom-mod-1.12.2`, extract this ZIP, and upload the contents of the `venom-mod-1.12.2` folder. Keep `src/`, `build.gradle`, `settings.gradle`, `gradle.properties`, `README.md`, and `.gitignore`. Do not commit generated `.gradle/`, `build/`, `run/`, or IDE caches.
+## Build configuration update
+
+See `docs/BUILD_CONFIGURATION_FIXES.md` for the Gradle 7.6.4 alignment and local verification steps.
