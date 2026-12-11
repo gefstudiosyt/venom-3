@@ -18,7 +18,7 @@ jobs:
           java-version: '8'
           distribution: 'temurin'
 
-       - name: Set up Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.6.4'
@@ -31,4 +31,4 @@ jobs:
         with:
           name: venom-mod-1.12.2
           path: build/libs/*.jar
-          if-no-files-found: erro
+          if-no-files-found: error
