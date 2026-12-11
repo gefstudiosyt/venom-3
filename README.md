@@ -1,35 +1,32 @@
 # Venom: Symbiote Mod (Minecraft Forge 1.12.2)
 
-A Java 8 / ForgeGradle 2.3 project for a Venom-inspired symbiote gameplay mod.
+A Java 8 / ForgeGradle 5.1 project for a Venom-inspired symbiote gameplay mod.
 
 ## Requirements
 
 - JDK 8 (Temurin 8 recommended) for Gradle and the game
-- Gradle 4.9
+- Gradle 7.6.4 (the configured wrapper distribution)
 - Minecraft Forge `1.12.2-14.23.5.2859`
-- ForgeGradle `2.3-SNAPSHOT`
+- ForgeGradle `5.1.+`
 - IntelliJ IDEA or Eclipse
 
-**Compatibility note:** ForgeGradle 2.3 is old and may fail with modern JDKs. Use JDK 8, not JDK 17/21.
+**Compatibility note:** Minecraft 1.12.2 is an older target. Use JDK 8 for the most reliable ForgeGradle build; this project is not verified on newer JDKs.
 
 ## First setup
 
-The wrapper properties are pinned to Gradle 4.9, but this archive does not bundle `gradlew`, `gradlew.bat`, or `gradle-wrapper.jar`. Generate the standard wrapper once using an installed Gradle 4.9:
+The wrapper distribution is configured for Gradle 7.6.4, but this archive does not bundle `gradlew`, `gradlew.bat`, or `gradle-wrapper.jar`. Use an installed Gradle 7.6.4, or generate the standard wrapper with:
 
 ```bash
-gradle wrapper --gradle-version 4.9 --distribution-type bin
+gradle wrapper --gradle-version 7.6.4 --distribution-type bin
 ```
 
-Commit the generated wrapper scripts and JAR, then run:
+Then build with:
 
 ```bash
-# Windows: gradlew.bat ...
-./gradlew setupDecompWorkspace
-./gradlew genIntellijRuns   # or: ./gradlew eclipse
-./gradlew runClient
+gradle build
 ```
 
-Build the mod JAR with `./gradlew build`; output is in `build/libs/`.
+The mod JAR is written to `build/libs/`.
 
 ## Controls
 
@@ -44,11 +41,12 @@ Build the mod JAR with `./gradlew build`; output is in `build/libs/`.
 
 ## Gameplay loop
 
-1. Explore the Overworld; meteor craters can generate away from world spawn.
-2. Right-click a Symbiote Core to release a symbiote.
-3. Right-click the symbiote to bond with it (only when you are unbonded).
-4. Bonding advances through phases over time. Suit use consumes extra hunger; Phase 3 regenerates health.
-5. Craft vials and a Containment Vat. Use a filled Symbiote Vial on the vat to store the symbiote, and an Empty Vial to extract it.
+1. Explore the Overworld; meteor craters can generate away from world spawn. Watch for rare Symbiote Slugs in dark forests, birch forests, roofed forests, swamps, and taigas at low light.
+2. A slug notices players nearby and slowly crawls toward them. Let it reach you while unbonded to begin a Phase 1 Venom bond. You can also test it with `/summon venom:symbiote_slug`.
+3. Right-click a Symbiote Core to release a full symbiote.
+4. Right-click a full symbiote to bond with it (only when you are unbonded).
+5. Bonding advances through phases over time. Suit use consumes extra hunger; Phase 3 regenerates health.
+6. Craft vials and a Containment Vat. Use a filled Symbiote Vial on the vat to store the symbiote, and an Empty Vial to extract it.
 
 ## Included systems
 
@@ -57,6 +55,7 @@ Build the mod JAR with `./gradlew build`; output is in `build/libs/`.
 - Suit toggle, HUD readout, wall climbing, hunger cost, Phase 3 regeneration, and whispers
 - Tendril AoE, projectile spike burst, bite heal, cooldowns
 - Fire weakness and forced suit retraction
+- Rare ground-dwelling Symbiote Slug with player-detection stalking AI and contact bonding
 - Mob thrall ownership stored in persistent entity NBT and hive highlighting
 - Meteor crater world generation, Meteor Rock, and Symbiote Core
 - Containment Vat tile entity and vial storage/extraction interactions
