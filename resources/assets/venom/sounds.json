@@ -1,0 +1,4 @@
+{
+  "symbiote_whisper": { "category": "ambient", "sounds": [{ "name": "minecraft:block.note.harp", "type": "event" }] },
+  "symbiote_bond": { "category": "player", "sounds": [{ "name": "minecraft:entity.enderman.ambient", "type": "event" }] }
+}
