@@ -6,9 +6,11 @@ import com.venommod.venom.client.render.RenderSymbiote;
 import com.venommod.venom.client.render.LayerSymbioteSuit;
 import com.venommod.venom.client.render.RenderTendril;
 import com.venommod.venom.client.render.RenderSpike;
+import com.venommod.venom.client.render.RenderSymbioteSlug;
 import com.venommod.venom.entity.EntitySymbiote;
 import com.venommod.venom.entity.EntityTendril;
 import com.venommod.venom.entity.EntitySymbioteSpike;
+import com.venommod.venom.entity.EntitySymbioteSlug;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import java.util.Map;
@@ -31,6 +33,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySymbiote.class, RenderSymbiote::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityTendril.class, RenderTendril::new);
         RenderingRegistry.registerEntityRenderingHandler(EntitySymbioteSpike.class, RenderSpike::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntitySymbioteSlug.class, RenderSymbioteSlug::new);
     }
     @Override public void init(FMLInitializationEvent event) {
         super.init(event);

@@ -14,3 +14,5 @@ key.venom.spikes=Spike Burst
 key.venom.bite=Bite Heal
 key.venom.mind_control=Mind Control
 key.venom.climb=Wall Climb
+
+entity.venom.symbiote_slug.name=Symbiote Slug
