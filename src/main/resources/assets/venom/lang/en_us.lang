@@ -1,0 +1,16 @@
+itemGroup.venom=Venom: Symbiote Mod
+item.venom.venom_logo=Venom Logo
+item.venom.empty_vial=Empty Vial
+item.venom.symbiote_vial=Symbiote Vial
+item.venom.tendril_injector=Tendril Injector
+item.venom.anti_venom_serum=Anti-Venom Serum
+tile.venom.meteor_rock=Meteor Rock
+tile.venom.symbiote_core=Symbiote Core
+tile.venom.containment_vat=Containment Vat
+key.categories.venom=Venom
+key.venom.suit=Toggle Suit
+key.venom.tendril=Tendril Attack
+key.venom.spikes=Spike Burst
+key.venom.bite=Bite Heal
+key.venom.mind_control=Mind Control
+key.venom.climb=Wall Climb
