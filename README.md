@@ -39,6 +39,8 @@ The mod JAR is written to `build/libs/`.
 | N | Hive takeover (uses nearby sluglings; Phase 10) |
 | H | Ask Venom for your bond level (Phase 3+) |
 | J | Summon a loyal Venom slugling (Phase 10) |
+| C | Grapple to the block you look at (Phase 2 suit) |
+| H / J | Ask bond status (Phase 3) / summon slugling (Phase 10) |
 | Left Ctrl | Wall climb while suited and touching a wall |
 
 ## Gameplay loop
@@ -77,3 +79,8 @@ Create a repository named `venom-mod-1.12.2`, extract this ZIP, and upload the c
 ## Build configuration update
 
 See `docs/BUILD_CONFIGURATION_FIXES.md` for the Gradle 7.6.4 alignment and local verification steps.
+
+
+See `docs/REVIEW_FIXES.md` for the latest review fixes and build notes.
+
+See `docs/SYMBIOTE_TYPES.md` for the seven symbiote types and their perks.

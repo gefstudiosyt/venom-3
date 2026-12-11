@@ -1,18 +1,39 @@
 #!/usr/bin/env python3
-"""Generate the Venom mod's custom player-suit and projectile textures.
+"""Generate the Venom mod's suit skins, symbiote entity skins, logo and projectile atlases.
 
-Requires Pillow:
-    python -m pip install Pillow
-Run from the repository root:
-    python tools/generate_textures.py
+Requires Pillow:   python -m pip install Pillow
+Run from the repo: python tools/generate_textures.py
 
-The three suit PNGs use the standard 64x64 Minecraft player-skin UV atlas.
-The projectile PNGs are 64x32 model atlases consumed by ModelSymbioteProjectile.
+Suit PNGs use the standard 64x64 player-skin UV atlas (base + outer layer). The outer layer is
+mostly transparent, so only raised ridges show. Entity skins reuse the head/body/right-arm/
+right-leg regions of the same atlas (ModelSymbiote is a 64x64 ModelBiped).
 """
+import math
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/venom/textures"
+
+# name: (suit file, entity file, base, mid, accent, glow, base alpha, seed)
+TYPES = {
+    "venom":      ("symbiote_suit", "symbiote",  (6, 8, 11),    (22, 28, 36),   (70, 118, 160), (170, 225, 255), 255, 11),
+    "carnage":    ("carnage_suit",  "carnage",   (40, 4, 10),   (92, 10, 22),   (222, 42, 54),  (255, 170, 120), 255, 23),
+    "anti_venom": ("antivenom_suit", "antivenom", (206, 198, 182), (232, 225, 210), (196, 150, 60), (120, 78, 18), 255, 37),
+    "azure":      ("azure_suit",    "azure",     (6, 14, 32),   (14, 40, 76),   (60, 200, 235), (190, 248, 255), 255, 41),
+    "verdant":    ("verdant_suit",  "verdant",   (6, 20, 12),   (16, 52, 28),   (120, 230, 70), (225, 255, 150), 255, 53),
+    "volt":       ("volt_suit",     "volt",      (14, 14, 18),  (36, 36, 44),   (250, 214, 40), (255, 246, 170), 255, 67),
+    "phantom":    ("phantom_suit",  "phantom",   (24, 8, 40),   (54, 20, 86),   (220, 90, 255), (252, 205, 255), 185, 79),
+}
+
+REGIONS = {
+    "head": (0, 0, 31, 15), "headwear": (32, 0, 63, 15),
+    "right_leg": (0, 16, 15, 31), "body": (16, 16, 39, 31), "right_arm": (40, 16, 55, 31),
+    "right_legwear": (0, 32, 15, 47), "bodywear": (16, 32, 39, 47), "right_armwear": (40, 32, 55, 47),
+    "left_leg": (16, 48, 31, 63), "left_legwear": (0, 48, 15, 63),
+    "left_arm": (32, 48, 47, 63), "left_armwear": (48, 48, 63, 63),
+}
+LIMBS = ("right_arm", "right_armwear", "left_arm", "left_armwear",
+         "right_leg", "right_legwear", "left_leg", "left_legwear")
 
 
 def save(relative_path, image):
@@ -21,104 +42,198 @@ def save(relative_path, image):
     image.save(destination, "PNG", optimize=True)
 
 
-def make_logo():
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    draw.ellipse((4, 3, 27, 29), fill=(8, 10, 13, 255), outline=(80, 88, 98, 255))
-    draw.polygon([(7, 12), (15, 9), (13, 17), (7, 20)], fill=(245, 248, 250, 255))
-    draw.polygon([(25, 12), (17, 9), (19, 17), (25, 20)], fill=(245, 248, 250, 255))
-    draw.polygon([(14, 20), (18, 20), (16, 25)], fill=(155, 20, 32, 255))
+def _hash(ix, iy, seed):
+    n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+
+def _vnoise(x, y, seed):
+    ix, iy = math.floor(x), math.floor(y)
+    fx, fy = x - ix, y - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = _hash(ix, iy, seed), _hash(ix + 1, iy, seed)
+    c, d = _hash(ix, iy + 1, seed), _hash(ix + 1, iy + 1, seed)
+    return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
+
+
+def fbm(x, y, seed, octaves=3):
+    total, amp, norm = 0.0, 1.0, 0.0
+    for i in range(octaves):
+        total += _vnoise(x * (2 ** i), y * (2 ** i), seed + i * 31) * amp
+        norm += amp
+        amp *= 0.5
+    return total / norm
+
+
+def mix(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def light(c, amount):
+    return tuple(min(255, int(v + (255 - v) * amount)) for v in c)
+
+
+def _smooth(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def _voronoi(x, y, seed):
+    ix, iy = math.floor(x), math.floor(y)
+    d1 = d2 = 9.0
+    cid = 0.0
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            cx, cy = ix + i, iy + j
+            fx = cx + _hash(cx, cy, seed)
+            fy = cy + _hash(cx, cy, seed + 57)
+            d = math.hypot(x - fx, y - fy)
+            if d < d1:
+                d2, d1, cid = d1, d, _hash(cx, cy, seed + 99)
+            elif d < d2:
+                d2 = d
+    return d1, d2, cid
+
+
+def surface(x, y, seed):
+    """Height field: domed organic plates separated by grooves, with fine sinew noise.
+    Returns (height, groove edge distance, plate dome, cell id)."""
+    d1, d2, cid = _voronoi(x / 6.0 + seed * 0.13, y / 6.0 + seed * 0.07, seed)
+    edge = d2 - d1
+    plate = _smooth(0.0, 0.32, edge)
+    dome = max(0.0, 1.0 - d1 * 1.25) * plate
+    fine = fbm(x * 0.3, y * 0.3, seed + 5, 2)
+    h = 0.62 * dome + 0.20 * fine + 0.08 * cid + 0.06 * plate
+    return h, edge, dome, cid
+
+
+def skin_atlas(base, mid, accent, glow, base_alpha, seed, entity=False):
+    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    px = image.load()
+
+    for name, (x1, y1, x2, y2) in REGIONS.items():
+        outer = name.endswith("wear")
+        for y in range(y1, y2 + 1):
+            for x in range(x1, x2 + 1):
+                v = (y - y1) / float(y2 - y1 + 1)
+                h, edge, dome, cid = surface(x, y, seed)
+                hl = surface(x - 1, y, seed)[0]
+                hr = surface(x + 1, y, seed)[0]
+                hu = surface(x, y - 1, seed)[0]
+                hd = surface(x, y + 1, seed)[0]
+                # Light from the upper left: surfaces rising toward the lower right are lit.
+                bright = max(0.5, min(1.4, 0.88 - ((hr - hl) + (hd - hu)) * 1.6))
+                warp = fbm(x * 0.12 + 7, y * 0.12 + 3, seed + 1)
+                ridge = 1.0 - abs(2.0 * fbm(x * 0.11 + warp * 2.0, y * 0.11 + warp * 2.0, seed + 2) - 1.0)
+                if outer:
+                    # Raised plates: only the high, sparse domes of the outer layer exist.
+                    if dome > 0.50 and cid > 0.42:
+                        color = mix(mid, accent, 0.10 + 0.15 * cid)
+                        color = tuple(min(255, int(c * (0.55 + bright * 0.7))) for c in color)
+                        if bright > 1.15:
+                            color = light(color, (bright - 1.15) * 0.8)
+                        px[x, y] = color + (255,)
+                    elif ridge > 0.955:
+                        px[x, y] = accent + (255,)
+                    continue
+                color = mix(base, mid, min(1.0, h * 1.35))
+                grain = 0.88 + 0.24 * fbm(x * 1.1, y * 1.1, seed + 12, 2)
+                color = tuple(min(255, int(c * bright * grain)) for c in color)
+                color = mix(color, base, v * 0.3)                 # darker toward the bottom of each part
+                if bright > 1.08:
+                    color = light(color, (bright - 1.08) * 0.8)      # wet specular highlight
+                if edge < 0.11:
+                    color = mix(color, (0, 0, 0), 0.55)              # deep groove between plates
+                    if _hash(int(x), int(y), seed + 3) > 0.55:
+                        color = mix(color, accent, 0.45)             # faint glow seeping from grooves
+                if fbm(x * 1.7, y * 1.7, seed + 8, 1) < 0.16 and dome > 0.2:
+                    color = mix(color, (0, 0, 0), 0.5)               # pores
+                if ridge > 0.965:
+                    color = accent
+                elif ridge > 0.93:
+                    color = mix(color, accent, 0.40)
+                px[x, y] = color + (base_alpha,)
+
+    # Limb bands: segmented armour-like rings on arms and legs (side faces only).
+    for lname in LIMBS:
+        x1, y1, x2, y2 = REGIONS[lname]
+        for row in (y1 + 8, y1 + 12):
+            for x in range(x1, x2 + 1):
+                if (x - x1) % 4 != 3 and px[x, row][3] > 0:
+                    px[x, row] = mix(px[x, row][:3], accent, 0.7) + (px[x, row][3],)
+
+    # Head front face (8..15, 8..15): brow ridge and angular glowing slits.
+    for x in range(8, 16):
+        px[x, 10] = mix(base, (0, 0, 0), 0.5) + (255,)
+    left = [(9, 11), (10, 11), (10, 12), (11, 12)]
+    if entity:
+        left += [(9, 12), (11, 11)]
+    for (x, y) in left:
+        for (ex, ey) in ((x, y), (23 - x, y)):
+            px[ex, ey] = glow + (255,)
+            for (hx, hy) in ((ex, ey - 1), (ex, ey + 1)):
+                if (hx, hy) not in [(a, b) for a, b in left] and (23 - hx, hy) not in left and hy != 10:
+                    px[hx, hy] = mix(px[hx, hy][:3], accent, 0.5) + (255,)
+    for x in (9, 11, 12, 14):                                # jaw notches
+        px[x, 14] = mix(base, (0, 0, 0), 0.6) + (255,)
+    # Clear the outer-layer face so the slits stay visible.
+    for y in range(8, 16):
+        for x in range(40, 48):
+            px[x, y] = (0, 0, 0, 0)
+
+    # Chest node (body front 20..27, 20..31): glowing core with four branching veins.
+    for (x, y) in ((23, 25), (24, 25), (23, 26), (24, 26)):
+        px[x, y] = glow + (255,)
+    for d in range(1, 4):
+        for (sx, sy) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+            x = 23 + (d if sx > 0 else -d + 0) + (1 if sx > 0 else 0)
+            y = 25 + (d * sy if sy > 0 else d * sy) + (1 if sy > 0 else 0)
+            if 20 <= x <= 27 and 20 <= y <= 31:
+                px[x, y] = accent + (255,)
+    for (x, y) in ((23, 22), (24, 22), (23, 29), (24, 29), (21, 25), (21, 26), (26, 25), (26, 26)):
+        px[x, y] = mix(px[x, y][:3], accent, 0.6) + (255,)
+    # Back spine (body back 32..39, 20..31).
+    for y in range(20, 32):
+        px[35 + (y % 2), y] = accent + (255,)
+        if y % 3 == 0:
+            for dx in (-2, -1, 2, 3):
+                px[35 + dx, y] = mix(px[35 + dx, y][:3], accent, 0.55) + (255,)
     return image
 
 
-def skin_atlas(base, shadow, vein, eye, dark_eye=False):
-    """Make a pixel-art Minecraft 64x64 player atlas for ModelPlayer."""
-    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-
-    # Standard 1.12 ModelPlayer UV rectangles: base and outer skin layers.
-    regions = {
-        "head": (0, 0, 31, 15),
-        "headwear": (32, 0, 63, 15),
-        "right_leg": (0, 16, 15, 31),
-        "body": (16, 16, 39, 31),
-        "right_arm": (40, 16, 55, 31),
-        "right_legwear": (0, 32, 15, 47),
-        "bodywear": (16, 32, 39, 47),
-        "right_armwear": (40, 32, 55, 47),
-        "left_leg": (16, 48, 31, 63),
-        "left_legwear": (0, 48, 15, 63),
-        "left_arm": (32, 48, 47, 63),
-        "left_armwear": (48, 48, 63, 63),
-    }
-
-    # Opaque base suit surfaces; the second set creates a raised armour-like shell.
-    for name, rect in regions.items():
-        draw.rectangle(rect, fill=base if not name.endswith("wear") and name != "headwear" else shadow)
-        x1, y1, x2, y2 = rect
-        draw.line((x1, y1, x2, y1), fill=vein, width=1)
-        draw.line((x1, y2, x2, y2), fill=shadow, width=1)
-        for offset in range(2, max(3, x2 - x1), 5):
-            x = x1 + offset
-            draw.point((x, y1 + 2), fill=shadow)
-            if (offset % 2) == 0:
-                draw.point((x, y2 - 2), fill=vein)
-
-    # Head: use the front-face UV area for angular, high-contrast eye patches.
-    draw.polygon([(8, 9), (11, 8), (12, 11), (10, 13), (8, 12)], fill=eye)
-    draw.polygon([(15, 9), (12, 8), (11, 11), (13, 13), (15, 12)], fill=eye)
-    if dark_eye:
-        draw.line((8, 13, 10, 12), fill=vein, width=1)
-        draw.line((15, 13, 13, 12), fill=vein, width=1)
-    else:
-        draw.line((8, 9, 11, 8), fill=(255, 255, 255, 255), width=1)
-        draw.line((12, 8, 15, 9), fill=(255, 255, 255, 255), width=1)
-
-    # A recognisable symbiote rib/spider motif on the torso's front UV panel.
-    draw.line((28, 20, 28, 29), fill=vein, width=2)
-    draw.line((28, 22, 23, 24), fill=vein, width=1)
-    draw.line((28, 22, 33, 24), fill=vein, width=1)
-    draw.line((28, 25, 23, 28), fill=vein, width=1)
-    draw.line((28, 25, 33, 28), fill=vein, width=1)
-    draw.point((28, 20), fill=eye)
-
-    # The outer chest panel is a raised plate with a bright central seam.
-    draw.line((28, 34, 28, 44), fill=vein, width=2)
-    draw.line((20, 37, 24, 40), fill=vein, width=1)
-    draw.line((36, 37, 32, 40), fill=vein, width=1)
-    draw.line((20, 43, 24, 41), fill=vein, width=1)
-    draw.line((36, 43, 32, 41), fill=vein, width=1)
-
-    # Long accents down forearms and shins, mirrored across left/right atlas zones.
-    for rect_name in ("right_arm", "right_armwear", "left_arm", "left_armwear",
-                      "right_leg", "right_legwear", "left_leg", "left_legwear"):
-        x1, y1, x2, y2 = regions[rect_name]
-        center = (x1 + x2) // 2
-        draw.line((center, y1 + 3, center + 1, y2 - 3), fill=vein, width=1)
-        draw.point((center - 2, y1 + 5), fill=shadow)
-        draw.point((center + 2, y2 - 5), fill=shadow)
-
-    # Fine shoulder/hip details on the outer UV shells.
-    for x, y in ((42, 34), (52, 34), (3, 34), (12, 34),
-                 (18, 50), (28, 50), (50, 50), (60, 50)):
-        draw.line((x, y, x + 2, y + 3), fill=vein, width=1)
-
+def make_logo():
+    """Original emblem: a dark orb wrapped by three tendrils around a glowing core."""
+    size = 32
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = image.load()
+    cx = cy = 15.5
+    for y in range(size):
+        for x in range(size):
+            d = math.hypot(x - cx, y - cy)
+            if d <= 13.5:
+                n = fbm(x * 0.3, y * 0.3, 5)
+                c = mix((4, 6, 9), (26, 34, 46), n)
+                ang = math.atan2(y - cy, x - cx)
+                for k in range(3):
+                    a = ang - (d * 0.22 + k * 2.0944)
+                    if abs(math.sin(a)) < 0.10 and 5 < d < 13:
+                        c = mix(c, (70, 118, 160), 0.9)
+                if d > 12.2:
+                    c = mix(c, (70, 80, 92), 0.7)
+                px[x, y] = c + (255,)
+            if d < 3.2:
+                px[x, y] = mix((255, 255, 255), (170, 225, 255), d / 3.2) + (255,)
     return image
 
 
 def projectile_atlas(kind):
     """Create a 64x32 UV atlas with glossy dark organic ridges."""
     if kind == "spike":
-        base = (45, 7, 15, 255)
-        shade = (18, 5, 10, 255)
-        vein = (210, 35, 48, 255)
-        glint = (255, 105, 112, 255)
+        base, shade, vein, glint = (45, 7, 15, 255), (18, 5, 10, 255), (210, 35, 48, 255), (255, 105, 112, 255)
     else:
-        base = (8, 13, 18, 255)
-        shade = (25, 34, 42, 255)
-        vein = (45, 119, 122, 255)
-        glint = (120, 195, 190, 255)
-
+        base, shade, vein, glint = (8, 13, 18, 255), (25, 34, 42, 255), (45, 119, 122, 255), (120, 195, 190, 255)
     image = Image.new("RGBA", (64, 32), base)
     draw = ImageDraw.Draw(image)
     for x in range(0, 64, 8):
@@ -126,7 +241,6 @@ def projectile_atlas(kind):
         draw.line((x + 3, 0, x + 3, 31), fill=vein, width=1)
     for y in range(3, 32, 7):
         draw.line((0, y, 63, y - 4), fill=shade, width=1)
-    # Bright edges are intentionally narrow so the model reads as glossy, not neon.
     draw.line((2, 5, 61, 2), fill=glint, width=1)
     draw.line((4, 25, 60, 21), fill=vein, width=1)
     if kind == "spike":
@@ -140,20 +254,13 @@ def projectile_atlas(kind):
 
 def main():
     save(Path("items/venom_logo.png"), make_logo())
-
-    save(Path("models/symbiote_suit.png"), skin_atlas(
-        base=(8, 11, 15, 255), shadow=(20, 25, 31, 255),
-        vein=(78, 91, 104, 255), eye=(238, 245, 248, 255)))
-    save(Path("models/carnage_suit.png"), skin_atlas(
-        base=(54, 5, 14, 255), shadow=(94, 8, 22, 255),
-        vein=(210, 33, 48, 255), eye=(245, 232, 224, 255)))
-    save(Path("models/antivenom_suit.png"), skin_atlas(
-        base=(225, 232, 235, 255), shadow=(185, 198, 205, 255),
-        vein=(47, 64, 75, 255), eye=(20, 29, 36, 255), dark_eye=True))
-
+    for key, (suit, entity, base, mid, accent, glow, alpha, seed) in TYPES.items():
+        save(Path("models/%s.png" % suit), skin_atlas(base, mid, accent, glow, alpha, seed))
+        entity_image = skin_atlas(base, mid, accent, glow, 255, seed, entity=True)
+        save(Path("entity/%s.png" % entity), entity_image)
     save(Path("entity/tendril.png"), projectile_atlas("tendril"))
     save(Path("entity/spike.png"), projectile_atlas("spike"))
-    print("Generated the Venom, Carnage, and Anti-Venom player atlases plus both 3D projectile atlases.")
+    print("Generated %d suit skins, %d entity skins, the logo and both projectile atlases." % (len(TYPES), len(TYPES)))
 
 
 if __name__ == "__main__":

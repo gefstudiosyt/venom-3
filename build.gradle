@@ -1,48 +1,36 @@
 buildscript {
     repositories {
         mavenCentral()
-        maven { url = 'https://maven.minecraftforge.net/' }
+        maven { name = 'forge'; url = 'https://maven.minecraftforge.net/' }
+        jcenter()
     }
     dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
     }
 }
-
-apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'net.minecraftforge.gradle.forge'
 
 version = '1.0.0'
 group = 'com.venommod.venom'
 archivesBaseName = 'venom-mod-1.12.2'
-
-java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+sourceCompatibility = targetCompatibility = '1.8'
 compileJava.options.encoding = 'UTF-8'
 
 minecraft {
-    mappings channel: 'stable', version: '39-1.12'
-}
-
-dependencies {
-    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
+    version = '1.12.2-14.23.5.2859'
+    runDir = 'run'
+    mappings = 'stable_39'
+    makeObfSourceJar = false
 }
 
 processResources {
     inputs.property 'version', project.version
-    inputs.property 'mcversion', '1.12.2'
-
-    filesMatching('mcmod.info') {
-        expand 'version': project.version, 'mcversion': '1.12.2'
+    inputs.property 'mcversion', project.minecraft.version
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft.version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
     }
 }
-
-jar {
-    finalizedBy('reobfJar')
-}
-
-repositories {
-    maven { url = 'https://maven.minecraftforge.net' }
-    mavenCentral()
-}
-
-
-// Forge 1.12.2 expects resources beside compiled classes during development.
-sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDirs.singleFile
