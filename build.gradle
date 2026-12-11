@@ -45,4 +45,4 @@ repositories {
 
 
 // Forge 1.12.2 expects resources beside compiled classes during development.
-sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDir
+sourceSets.main.output.resourcesDir = sourceSets.main.output.classesDirs.singleFile
