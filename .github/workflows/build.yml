@@ -25,6 +25,19 @@ jobs:
           unzip -q gradle-4.9-bin.zip -d "$HOME"
           echo "$HOME/gradle-4.9/bin" >> "$GITHUB_PATH"
 
+      # Diagnostic only (never fails the build): shows what Forge's maven really serves.
+      - name: Check Forge maven for the userdev jar
+        continue-on-error: true
+        run: |
+          B=https://maven.minecraftforge.net/net/minecraftforge/forge
+          for V in 1.12.2-14.23.5.2860 1.12.2-14.23.5.2859; do
+            for S in userdev.jar mdk.zip universal.jar installer.jar; do
+              echo "$V-$S -> $(curl -s -o /dev/null -w '%{http_code}' -I "$B/$V/forge-$V-$S")"
+            done
+          done
+          echo "--- directory listing (2860) ---"
+          curl -s "$B/1.12.2-14.23.5.2860/" | grep -o 'forge-1.12.2-14.23.5.2860[^"<]*' | sort -u | head -30
+
       - name: Build mod with Gradle 4.9
         run: |
           gradle --version
@@ -36,5 +49,3 @@ jobs:
           name: venom-mod-1.12.2
           path: build/libs/*.jar
           if-no-files-found: error
-
-        
