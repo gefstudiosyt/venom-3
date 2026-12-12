@@ -12,36 +12,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up JDK 8
+      # The build runs on JDK 17; Gradle downloads a JDK 8 toolchain to compile the mod.
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '8'
+          java-version: '17'
           distribution: 'temurin'
 
-      # ForgeGradle 2.3 only works with Gradle 4.x, so install 4.9 directly.
-      - name: Install Gradle 4.9
+      - name: Build mod
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-4.9-bin.zip
-          unzip -q gradle-4.9-bin.zip -d "$HOME"
-          echo "$HOME/gradle-4.9/bin" >> "$GITHUB_PATH"
-
-      # Diagnostic only (never fails the build): shows what Forge's maven really serves.
-      - name: Check Forge maven for the userdev jar
-        continue-on-error: true
-        run: |
-          B=https://maven.minecraftforge.net/net/minecraftforge/forge
-          for V in 1.12.2-14.23.5.2860 1.12.2-14.23.5.2859; do
-            for S in userdev.jar mdk.zip universal.jar installer.jar; do
-              echo "$V-$S -> $(curl -s -o /dev/null -w '%{http_code}' -I "$B/$V/forge-$V-$S")"
-            done
-          done
-          echo "--- directory listing (2860) ---"
-          curl -s "$B/1.12.2-14.23.5.2860/" | grep -o 'forge-1.12.2-14.23.5.2860[^"<]*' | sort -u | head -30
-
-      - name: Build mod with Gradle 4.9
-        run: |
-          gradle --version
-          gradle setupCIWorkspace build --no-daemon
+          chmod +x gradlew
+          ./gradlew build --no-daemon
 
       - name: Upload mod JAR artifact
         uses: actions/upload-artifact@v4
