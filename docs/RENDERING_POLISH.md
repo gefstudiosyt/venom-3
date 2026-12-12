@@ -17,7 +17,7 @@ python tools/generate_textures.py
 
 ## In-game validation
 
-1. Launch the client with JDK 8 and Forge 1.12.2-14.23.5.2859.
+1. Launch the client with JDK 8 and Forge 1.12.2-14.23.5.2860.
 2. Bond with a symbiote and press G to toggle the suit.
 3. View the player from third person and check head, torso, limbs, sneaking, walking, and held-item poses.
 4. Test with both `default` and `slim` player skins.

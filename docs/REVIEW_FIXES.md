@@ -1,9 +1,8 @@
 # Review fixes (v3)
 
 ## Build
-- Reverted to ForgeGradle 2.3-SNAPSHOT, Gradle 4.9, JDK 8, mappings `stable_39`. ForgeGradle 5 and Gradle 7 cannot build Minecraft 1.12.2.
-- CI runs `gradle setupCIWorkspace build` on Gradle 4.9. `gradlew` is still not bundled: run `gradle wrapper --gradle-version 4.9` once.
-- `setTranslationKey` -> `setUnlocalizedName` in ModItems/ModBlocks, `createIcon` -> `getTabIconItem` (the stable_39 names). If you switch to newer snapshot mappings, switch these back.
+- Moved from ForgeGradle 2.3 to RetroFuturaGradle via the GregTechCEu Buildscripts template (Gradle 8.9 wrapper included). Run on JDK 17; a JDK 8 toolchain is fetched for compiling.
+- Items/blocks use `setUnlocalizedName` and the tab uses `getTabIconItem` (MCP `stable_39` names).
 
 ## Bugs
 - `ThrallHelper.clear` left the owner tag behind, so expired thralls became permanent. Fixed.

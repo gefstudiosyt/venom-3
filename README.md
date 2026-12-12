@@ -4,29 +4,21 @@ A Java 8 / ForgeGradle 5.1 project for a Venom-inspired symbiote gameplay mod.
 
 ## Requirements
 
-- JDK 8 (Temurin 8 recommended) for Gradle and the game
-- Gradle 7.6.4 (the configured wrapper distribution)
-- Minecraft Forge `1.12.2-14.23.5.2859`
-- ForgeGradle `5.1.+`
-- IntelliJ IDEA or Eclipse
+- JDK 17 to run Gradle (Temurin 17 recommended). The build downloads a JDK 8 toolchain automatically and the mod is compiled for Java 8.
+- Minecraft Forge 1.12.2 (14.23.5.2860), MCP `stable_39`, provided by RetroFuturaGradle.
+- IntelliJ IDEA or Eclipse (optional)
 
-**Compatibility note:** Minecraft 1.12.2 is an older target. Use JDK 8 for the most reliable ForgeGradle build; this project is not verified on newer JDKs.
+The build uses the MIT-licensed [GregTechCEu Buildscripts](https://github.com/GregTechCEu/Buildscripts) template
+(`build.gradle`, `settings.gradle`, `dependencies.gradle`, `repositories.gradle`, wrapper). Mod settings live in `buildscript.properties`.
+ForgeGradle 2.3 was dropped because Forge's maven no longer serves its `userdev` jar.
 
 ## First setup
 
-The wrapper distribution is configured for Gradle 7.6.4, but this archive does not bundle `gradlew`, `gradlew.bat`, or `gradle-wrapper.jar`. Use an installed Gradle 7.6.4, or generate the standard wrapper with:
-
 ```bash
-gradle wrapper --gradle-version 7.6.4 --distribution-type bin
+./gradlew setupDecompWorkspace   # one-time decompile, needs ~3 GB RAM
+./gradlew runClient              # launch Minecraft with the mod
+./gradlew build                  # jar ends up in build/libs/
 ```
-
-Then build with:
-
-```bash
-gradle build
-```
-
-The mod JAR is written to `build/libs/`.
 
 ## Controls
 
